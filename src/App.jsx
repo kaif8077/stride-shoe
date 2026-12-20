@@ -13,6 +13,6 @@ function Shell(){
   useEffect(()=>{const onChange=()=>{setRoute(currentRoute());window.scrollTo(0,0)};window.addEventListener('hashchange',onChange);return()=>window.removeEventListener('hashchange',onChange)},[]);
   const Page=pages[route.page];
   useEffect(()=>{document.title=({shop:'Sneakers',bag:'Your bag',coupons:'Offers',checkout:'Checkout',success:'Order confirmed'})[route.page]+' · STRIDE.'},[route.page]);
-  return <div className="app"><a href="#main-content" className="skip-link" onClick={e=>{e.preventDefault();document.querySelector('main')?.focus()}}>Skip to content</a><Header page={route.page}/><div className="body" id="main-content"><Page initialCategory={route.category}/></div><Footer/><Toast/></div>;
+  return <div className="app"><a href="#main-content" className="skip-link" onClick={e=>{e.preventDefault();document.getElementById('main-content')?.focus()}}>Skip to content</a><Header page={route.page}/><div className="body" id="main-content" tabIndex={-1}><Page initialCategory={route.category}/></div><Footer/><Toast/></div>;
 }
 export default function App(){return <ShopProvider><Shell/></ShopProvider>}
