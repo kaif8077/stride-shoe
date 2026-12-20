@@ -17,6 +17,7 @@ npm run preview
 ```
 
 Run the included pricing and validation unit tests with `npm test`.
+The browser smoke test is optional: install Python Playwright (and Chromium), start the dev server, then run `python tests/browser_smoke.py`. Set `CHROMIUM_PATH` to a local Chromium executable if needed. The test also captures all five screens at 1440px and 360px.
 
 ## Stack
 - React 19 with Vite and JavaScript

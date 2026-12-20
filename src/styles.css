@@ -7,3 +7,4 @@
 @media(max-width:390px){.header nav a:nth-child(2){display:none}.hero{min-height:420px}.hero h1{font-size:3.1rem}.product-info h3{font-size:1rem}.cart-item{grid-template-columns:63px minmax(0,1fr) auto}.stepper{min-width:72px}.stepper button{width:25px}.steps span{font-size:10px}.steps b{width:22px;height:22px}.modal-body{padding:17px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .body:focus{outline:none}
+@media(max-width:480px){.hero{min-height:470px;background-size:auto 225px;background-position:88% bottom}.hero::after{height:52%}.categories{scroll-snap-type:x proximity}.categories button{scroll-snap-align:start}}

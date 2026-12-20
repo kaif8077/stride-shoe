@@ -1,0 +1,97 @@
+import os
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+root=Path(__file__).resolve().parent.parent
+(root/'docs/screenshots').mkdir(parents=True,exist_ok=True)
+url=os.environ.get('STRIDE_URL','http://127.0.0.1:5173')
+def shot(page,name):
+    page.screenshot(path=str(root/'docs/screenshots'/f'{name}.png'),full_page=True,animations='disabled')
+def nav(page,dest):
+    page.goto(url+'/#/'+dest)
+    page.wait_for_timeout(350)
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
+    for width,height,device in [(1440,900,'desktop'),(360,800,'mobile')]:
+      context=browser.new_context(viewport={'width':width,'height':height},device_scale_factor=1)
+      page=context.new_page()
+      errors=[]
+      page.on('pageerror',lambda e: errors.append(str(e)))
+      nav(page,'shop')
+      page.locator('.product-card').first.wait_for()
+      assert page.locator('.product-card').count()==12
+      shot(page,device+'-01-catalogue')
+      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),device+' catalogue overflow'
+      page.get_by_role('button',name='Running',exact=True).click()
+      assert page.locator('.product-card').count()==5
+      page.get_by_role('button',name='All',exact=True).click()
+      page.get_by_role('combobox',name='Sort products').select_option('low')
+      assert 'Cocoa Suede' in page.locator('.product-card').first.inner_text()
+      page.get_by_role('textbox',name='Search sneakers').fill('not-found')
+      assert page.get_by_text('Nothing in this lane.').is_visible()
+      page.get_by_role('button',name='Clear filters').click()
+      page.locator('.product-card').filter(has_text='Sage Runner').get_by_role('button',name='Add to bag').click()
+      assert page.get_by_role('dialog').is_visible()
+      page.get_by_role('button',name='8',exact=True).click()
+      page.get_by_role('dialog').get_by_role('button',name='Add to bag').click()
+      page.locator('.product-card').filter(has_text='Terra Low').get_by_role('button',name='Add to bag').click()
+      page.get_by_role('button',name='7',exact=True).click()
+      page.get_by_role('dialog').get_by_role('button',name='Add to bag').click()
+      page.get_by_role('link',name='Shopping bag, 2 items').click()
+      page.wait_for_timeout(250)
+      assert page.get_by_text('You unlocked free delivery!').is_visible()
+      page.reload()
+      assert page.locator('.cart-item').count()==2
+      page.get_by_role('combobox',name='Size for Sage Runner').select_option('9')
+      page.get_by_role('button',name='Increase quantity of Sage Runner').click()
+      assert page.get_by_role('link',name='Shopping bag, 3 items').is_visible()
+      page.get_by_role('button',name='Decrease quantity of Sage Runner').click()
+      page.get_by_role('button',name='View coupons').click()
+      page.wait_for_timeout(250)
+      shot(page,device+'-03-coupons')
+      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),device+' coupon overflow'
+      page.get_by_label('Have a coupon code?').fill('FAKE')
+      page.locator('.coupon-entry').get_by_role('button',name='Apply').click()
+      assert page.get_by_text('That code is not recognised.',exact=False).is_visible()
+      page.locator('.coupon-card').filter(has_text='STRIDE15').get_by_role('button',name='Apply').click()
+      page.wait_for_timeout(250)
+      assert page.get_by_text('STRIDE15',exact=True).is_visible()
+      assert '₹3,098' in page.locator('.total-row').inner_text()
+      page.get_by_role('button',name='Dismiss notification').click()
+      shot(page,device+'-02-bag')
+      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),device+' bag overflow'
+      page.get_by_role('button',name='Checkout').click()
+      page.wait_for_timeout(250)
+      pay=page.locator('.desktop-pay' if device=='desktop' else '.mobile-paybar .button')
+      assert pay.is_disabled()
+      page.get_by_role('button',name='Change',exact=True).click()
+      page.get_by_role('button',name='Work · Aarav Sharma',exact=False).click()
+      assert page.get_by_text('Gurugram, Haryana 122003',exact=False).is_visible()
+      page.get_by_role('radio',name='Debit / credit card',exact=False).check()
+      assert pay.is_disabled()
+      page.get_by_role('button',name='Use demo card').click()
+      assert pay.is_enabled()
+      page.get_by_role('radio',name='Net banking',exact=False).check()
+      page.get_by_role('button',name='HDFC Bank',exact=True).click()
+      assert pay.is_enabled()
+      page.get_by_role('radio',name='Cash on delivery',exact=False).check()
+      assert pay.is_enabled()
+      page.get_by_role('radio',name='UPI',exact=False).check()
+      page.get_by_label('UPI ID',exact=True).fill('fail@upi')
+      pay.click()
+      page.get_by_text('The simulated payment failed.',exact=False).wait_for()
+      page.get_by_role('button',name='Google Pay',exact=True).click()
+      page.get_by_role('button',name='Use demo UPI ID').click()
+      assert pay.is_enabled()
+      shot(page,device+'-04-checkout')
+      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),device+' checkout overflow'
+      pay.click()
+      page.get_by_text('Thanks for shopping with STRIDE.',exact=False).wait_for()
+      assert page.get_by_text('₹3,098',exact=True).is_visible()
+      shot(page,device+'-05-success')
+      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),device+' success overflow'
+      page.get_by_role('button',name='Continue shopping').click()
+      assert page.get_by_role('link',name='Shopping bag, 0 items').is_visible()
+      assert not errors, errors
+      print(device,'flow passed')
+      context.close()
+    browser.close()
