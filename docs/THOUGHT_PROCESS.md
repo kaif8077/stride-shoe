@@ -15,4 +15,4 @@ STRIDE. is an independent fictional sneaker store. The design pairs an editorial
 - In-memory address edits and mock order confirmation are intentionally temporary; a production app needs secure account identity and order persistence.
 - The card checks are useful frontend format and Luhn checks, not a guarantee that a real card is valid. A real checkout must use certified payment provider hosted fields.
 - The catalogue uses fictional brands, not physical inventory. A real store needs live inventory, stock and size availability, return/exchange policies, delivery service integration, and a server-authoritative pricing engine.
-- With more time, add real-world accessibility testing with screen readers, end-to-end browser tests in CI, image art direction by shoe size and color, better loading/error boundaries, and granular analytics that respect privacy.
+- With more time, add real-world accessibility testing with screen readers, running the included end-to-end browser tests in CI, image art direction by shoe size and color, better loading/error boundaries, and granular analytics that respect privacy.

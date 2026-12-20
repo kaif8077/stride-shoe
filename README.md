@@ -17,7 +17,7 @@ npm run preview
 ```
 
 Run the included pricing and validation unit tests with `npm test`.
-The browser smoke test is optional: install Python Playwright (and Chromium), start the dev server, then run `python tests/browser_smoke.py`. Set `CHROMIUM_PATH` to a local Chromium executable if needed. The test also captures all five screens at 1440px and 360px.
+Run `npm run test:browser` for the shopping flow in headless Google Chrome (Chrome must be installed). Playwright starts Vite automatically. Tests cover 320, 360, 480, 768, 1024 and 1440px and save all five screens in `docs/screenshots/responsive-*.png`. Run `npm run format` to format source and tests. The older Python smoke script is retained for reference.
 
 ## Stack
 - React 19 with Vite and JavaScript
